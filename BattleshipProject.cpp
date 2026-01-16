@@ -293,6 +293,93 @@ int countShipCells() {
     return total;
 }
 
+void saveGame() {
+    ofstream file("battleship_save.txt");
+    if (!file) {
+        cout << "Error saving game!" << endl;
+        return;
+    }
+
+    file << boardSize << endl;
+    file << playerTurn << endl;
+    file << playerShipCells << endl;
+    file << computerShipCells << endl;
+
+    // Zapazvane na daskite
+    for (int i = 0; i < boardSize; i++) {
+        for (int j = 0; j < boardSize; j++) {
+            file << playerBoard[i][j];
+        }
+        file << endl;
+    }
+
+    for (int i = 0; i < boardSize; i++) {
+        for (int j = 0; j < boardSize; j++) {
+            file << computerBoard[i][j];
+        }
+        file << endl;
+    }
+
+    for (int i = 0; i < boardSize; i++) {
+        for (int j = 0; j < boardSize; j++) {
+            file << playerViewBoard[i][j];
+        }
+        file << endl;
+    }
+
+    for (int i = 0; i < boardSize; i++) {
+        for (int j = 0; j < boardSize; j++) {
+            file << computerViewBoard[i][j];
+        }
+        file << endl;
+    }
+
+    file.close();
+    cout << "Game saved successfully!" << endl;
+}
+
+bool loadGame() {
+    ifstream file("battleship_save.txt");
+    if (!file) {
+        cout << "No saved game found!" << endl;
+        return false;
+    }
+
+    file >> boardSize;
+    file >> playerTurn;
+    file >> playerShipCells;
+    file >> computerShipCells;
+
+    // Zarezhdane na daskite
+    for (int i = 0; i < boardSize; i++) {
+        for (int j = 0; j < boardSize; j++) {
+            file >> playerBoard[i][j];
+        }
+    }
+
+    for (int i = 0; i < boardSize; i++) {
+        for (int j = 0; j < boardSize; j++) {
+            file >> computerBoard[i][j];
+        }
+    }
+
+    for (int i = 0; i < boardSize; i++) {
+        for (int j = 0; j < boardSize; j++) {
+            file >> playerViewBoard[i][j];
+        }
+    }
+
+    for (int i = 0; i < boardSize; i++) {
+        for (int j = 0; j < boardSize; j++) {
+            file >> computerViewBoard[i][j];
+        }
+    }
+
+    file.close();
+    cout << "Game loaded successfully!" << endl;
+    return true;
+}
+
 int main()
 {
     std::cout << "Hello World!\n";
