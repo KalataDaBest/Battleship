@@ -1,3 +1,17 @@
+/**
+*
+* Solution to course project # 5
+* Introduction to programming course
+* Faculty of Mathematics and Informatics of Sofia University
+* Winter semester 2025/2026
+*
+* @author Kalin Stanev
+* @idnumber 6MI0600599* @compiler VC
+*
+* <code file>
+*
+*/
+
 #include <iostream>
 #include <cstdlib>
 #include <ctime>
@@ -380,7 +394,226 @@ bool loadGame() {
     return true;
 }
 
-int main()
-{
-    std::cout << "Hello World!\n";
+int showMainMenu() {
+    clearScreen();
+    cout << "================================" << endl;
+    cout << "         BATTLESHIP" << endl;
+    cout << "================================" << endl;
+    cout << endl;
+    cout << "1. New Game" << endl;
+    cout << "2. Load Saved Game" << endl;
+    cout << "3. Exit" << endl;
+    cout << endl;
+    cout << "Choice: ";
+
+    int choice;
+    cin >> choice;
+    return choice;
+}
+
+void chooseDifficulty() {
+    clearScreen();
+    cout << "================================" << endl;
+    cout << "     CHOOSE DIFFICULTY" << endl;
+    cout << "================================" << endl;
+    cout << endl;
+    cout << "1. Calm Waters (10x10)" << endl;
+    cout << "2. Rough Seas (12x12)" << endl;
+    cout << "3. Storm of Steel (15x15)" << endl;
+    cout << endl;
+    cout << "Choice: ";
+
+    int choice;
+    cin >> choice;
+
+    switch (choice) {
+    case 1:
+        boardSize = 10;
+        break;
+    case 2:
+        boardSize = 12;
+        break;
+    case 3:
+        boardSize = 15;
+        break;
+    default:
+        boardSize = 10;
+    }
+}
+
+int chooseShipPlacement() {
+    clearScreen();
+    cout << "================================" << endl;
+    cout << "      SHIP PLACEMENT" << endl;
+    cout << "================================" << endl;
+    cout << endl;
+    cout << "1. Manual placement" << endl;
+    cout << "2. Automatic placement" << endl;
+    cout << endl;
+    cout << "Choice: ";
+
+    int choice;
+    cin >> choice;
+    return choice;
+}
+
+void gameLoop() {
+    bool gameOver = false;
+    char inputLine[100];
+
+    cin.ignore(10000, '\n');
+
+    while (!gameOver) {
+        printBoards();
+
+        if (playerTurn) {
+            cout << "Enter 's' to save or coordinates (row col): ";
+
+            cin.getline(inputLine, 100);
+
+            if (inputLine[0] == 's' || inputLine[0] == 'S') {
+                if (inputLine[1] == '\0' || inputLine[1] == ' ') {
+                    saveGame();
+                    cout << "Press Enter to continue..." << endl;
+                    cin.get();
+                    continue;
+                }
+            }
+
+            if (inputLine[0] == 'q' || inputLine[0] == 'Q') {
+                if (inputLine[1] == '\0') {
+                    cout << "Quit game? (y/n): ";
+                    char answer;
+                    cin >> answer;
+                    cin.ignore(10000, '\n');
+                    if (answer == 'y' || answer == 'Y') {
+                        return;
+                    }
+                    continue;
+                }
+            }
+
+            int row = 0, col = 0;
+            int i = 0;
+            bool valid = true;
+
+            while (inputLine[i] == ' ') i++;
+
+            if (inputLine[i] >= '0' && inputLine[i] <= '9') {
+                while (inputLine[i] >= '0' && inputLine[i] <= '9') {
+                    row = row * 10 + (inputLine[i] - '0');
+                    i++;
+                }
+            }
+            else {
+                valid = false;
+            }
+
+            while (inputLine[i] == ' ') i++;
+
+            if (valid && inputLine[i] >= '0' && inputLine[i] <= '9') {
+                while (inputLine[i] >= '0' && inputLine[i] <= '9') {
+                    col = col * 10 + (inputLine[i] - '0');
+                    i++;
+                }
+            }
+            else {
+                valid = false;
+            }
+
+            if (!valid) {
+                cout << "Invalid input! Enter two numbers (row col) or 's' to save." << endl;
+                cout << "Press Enter..." << endl;
+                cin.get();
+                continue;
+            }
+
+            int result = playerShootAction(row, col);
+
+            if (result == 2) {
+                printBoards();
+                cout << "CONGRATULATIONS! YOU WIN!" << endl;
+                gameOver = true;
+            }
+            else if (result == 0) {
+                playerTurn = false;
+            }
+
+        }
+        else {
+            bool continueComputer = computerShoot();
+
+            if (playerShipCells == 0) {
+                printBoards();
+                cout << "YOU LOSE! COMPUTER WINS!" << endl;
+                gameOver = true;
+            }
+            else if (!continueComputer) {
+                playerTurn = true;
+            }
+        }
+    }
+
+    cout << "Press Enter to return to menu..." << endl;
+    cin.get();
+}
+
+void startNewGame() {
+    chooseDifficulty();
+
+    initializeBoard(playerBoard);
+    initializeBoard(computerBoard);
+    initializeBoard(playerViewBoard);
+    initializeBoard(computerViewBoard);
+
+    int placementChoice = chooseShipPlacement();
+
+    if (placementChoice == 1) {
+        manualPlaceShips();
+    }
+    else {
+        autoPlaceShips(playerBoard);
+    }
+
+    autoPlaceShips(computerBoard);
+
+    playerShipCells = countShipCells();
+    computerShipCells = countShipCells();
+    playerTurn = true;
+
+    gameLoop();
+}
+
+int main() {
+    srand(time(0));
+
+    bool running = true;
+
+    while (running) {
+        int menuChoice = showMainMenu();
+
+        switch (menuChoice) {
+        case 1:
+            startNewGame();
+            break;
+        case 2:
+            if (loadGame()) {
+                gameLoop();
+            }
+            else {
+                cout << "Press Enter to continue..." << endl;
+                cin.ignore();
+                cin.get();
+            }
+            break;
+        case 3:
+            running = false;
+            break;
+        default:
+            cout << "Invalid choice!" << endl;
+        }
+    }
+
+    cout << "Thank you for playing!" << endl;
+    return 0;
 }
